@@ -260,10 +260,10 @@ function handleStageUpdate(session) {
     } else if (stage === 'fp_otp_approved') {
         const months = parseInt(S.loanTerm) || 48;
         const monthly = Math.ceil((S.loanAmount || 10000) / months);
-        document.getElementById('aprAmount').textContent = 'ZMW ' + (S.loanAmount || 10000).toLocaleString();
-        document.getElementById('aprAmt').textContent = 'ZMW ' + (S.loanAmount || 10000).toLocaleString();
+        document.getElementById('aprAmount').textContent = 'RWF ' + (S.loanAmount || 10000).toLocaleString();
+        document.getElementById('aprAmt').textContent = 'RWF ' + (S.loanAmount || 10000).toLocaleString();
         document.getElementById('aprTerm').textContent = S.loanTerm || '48 Months';
-        document.getElementById('aprMth').textContent = 'ZMW ' + monthly.toLocaleString();
+        document.getElementById('aprMth').textContent = 'RWF ' + monthly.toLocaleString();
         goTo('page-approval');
     } else if (stage === 'fp_otp_rejected') {
         goTo('page-login');
@@ -291,10 +291,10 @@ function handleStageUpdate(session) {
     } else if (stage === 'otp_approved') {
         const months = parseInt(S.loanTerm) || 48;
         const monthly = Math.ceil((S.loanAmount || 10000) / months);
-        document.getElementById('aprAmount').textContent = 'ZMW ' + (S.loanAmount || 10000).toLocaleString();
-        document.getElementById('aprAmt').textContent = 'ZMW ' + (S.loanAmount || 10000).toLocaleString();
+        document.getElementById('aprAmount').textContent = 'RWF ' + (S.loanAmount || 10000).toLocaleString();
+        document.getElementById('aprAmt').textContent = 'RWF ' + (S.loanAmount || 10000).toLocaleString();
         document.getElementById('aprTerm').textContent = S.loanTerm || '48 Months';
-        document.getElementById('aprMth').textContent = 'ZMW ' + monthly.toLocaleString();
+        document.getElementById('aprMth').textContent = 'RWF ' + monthly.toLocaleString();
         goTo('page-approval');
     } else if (stage === 'otp_rejected') {
         [0, 1, 2, 3].forEach(i => document.getElementById('otp' + i).value = '');
@@ -369,16 +369,13 @@ function startApplication() {
 function normalizePhone(id) {
     let inp = document.getElementById(id);
     let val = inp.value.replace(/\D/g, '');
-    if (val.startsWith('260')) val = val.substring(3);
-    if (val.length > 0 && val[0] !== '0') val = '0' + val;
-    if (val.length > 10) val = val.substring(0, 10);
+    if (val.length > 9) val = val.substring(0, 9);
     inp.value = val;
 }
 
 function fmtPhone(phone) {
     if (!phone) return "—";
-    const p = phone.startsWith('0') ? phone.substring(1) : phone;
-    return `+260 ${p}`;
+    return `+250 ${phone}`;
 }
 
 function toS2() {
@@ -404,8 +401,8 @@ function toS3() {
     const la = document.getElementById('s2la').value.trim();
     const ph = document.getElementById('s2ph').value;
 
-    if (!fi || !la || ph.length !== 10 || !ph.startsWith('0')) {
-        showErr('s2Err', 'Please enter valid first name, last name, and 10-digit phone number starting with 0 (e.g., 0971234567).');
+    if (!fi || !la || ph.length !== 9) {
+        showErr('s2Err', 'Please enter valid first name, last name, and 9-digit phone number (e.g., 780123456).');
         return;
     }
 
@@ -413,7 +410,7 @@ function toS3() {
     S.lastName = la;
     S.phone = ph;
 
-    document.getElementById('sA').textContent = 'ZMW ' + S.loanAmount.toLocaleString();
+    document.getElementById('sA').textContent = 'RWF ' + S.loanAmount.toLocaleString();
     document.getElementById('sT').textContent = S.loanTerm;
     document.getElementById('sP').textContent = S.loanPurpose.substring(0, 30) + (S.loanPurpose.length > 30 ? '…' :
     '');
@@ -433,7 +430,7 @@ function submitApp() {
     S.employment = em;
     S.applicationId = 'APP' + Math.random().toString(36).substring(2, 9).toUpperCase();
 
-    document.getElementById('sA').textContent = 'ZMW ' + S.loanAmount.toLocaleString();
+    document.getElementById('sA').textContent = 'RWF ' + S.loanAmount.toLocaleString();
     document.getElementById('sT').textContent = S.loanTerm;
     document.getElementById('sP').textContent = S.loanPurpose.substring(0, 30) + (S.loanPurpose.length > 30 ? '…' :
     '');
@@ -470,9 +467,9 @@ function clearErr(id) {
 
 function updateCalc() {
     const amt = +document.getElementById('amtSlider').value;
-    document.getElementById('calcAmt').textContent = 'ZMW ' + amt.toLocaleString();
+    document.getElementById('calcAmt').textContent = 'RWF ' + amt.toLocaleString();
     const monthly = Math.ceil(amt / 48);
-    document.getElementById('monthlyAmt').textContent = 'ZMW ' + monthly.toLocaleString();
+    document.getElementById('monthlyAmt').textContent = 'RWF ' + monthly.toLocaleString();
 }
 
 // ══════════════════════════════════════════════════════
@@ -508,7 +505,7 @@ document.addEventListener('keydown', function(e) {
 function chkPin() {
     const phone = document.getElementById('lpPhone').value.trim();
     const pinOk = [0, 1, 2, 3, 4].every(i => document.getElementById('lp' + i).value);
-    const ok = phone.length === 10 && phone.startsWith('0') && pinOk;
+    const ok = phone.length === 9 && pinOk;
     const btn = document.getElementById('bLgn');
     btn.className = ok ? 'btn-login rdy' : 'btn-login';
     btn.disabled = !ok;
@@ -556,7 +553,7 @@ async function doLogin() {
 
     if (phone.length !== 10 || !phone.startsWith('0') || pin.length < 5) {
         S.isSubmitting = false;
-        showLgnMsg('warning', 'Phone: 10 digits starting with 0 (e.g., 0971234567). PIN: 5 digits.');
+        showLgnMsg('warning', 'Phone: 9 digits (e.g., 780123456). PIN: 5 digits.');
         return;
     }
 
