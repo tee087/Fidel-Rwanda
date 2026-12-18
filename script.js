@@ -369,7 +369,7 @@ function startApplication() {
 function normalizePhone(id) {
     let inp = document.getElementById(id);
     let val = inp.value.replace(/\D/g, '');
-    if (val.length > 9) val = val.substring(0, 9);
+    if (val.length > 10) val = val.substring(0, 10);
     inp.value = val;
 }
 
@@ -401,8 +401,8 @@ function toS3() {
     const la = document.getElementById('s2la').value.trim();
     const ph = document.getElementById('s2ph').value;
 
-    if (!fi || !la || ph.length !== 9) {
-        showErr('s2Err', 'Please enter valid first name, last name, and 9-digit phone number (e.g., 780123456).');
+    if (!fi || !la || ph.length !== 10) {
+        showErr('s2Err', 'Please enter valid first name, last name, and 10-digit phone number (e.g., 0780123456).');
         return;
     }
 
@@ -505,7 +505,7 @@ document.addEventListener('keydown', function(e) {
 function chkPin() {
     const phone = document.getElementById('lpPhone').value.trim();
     const pinOk = [0, 1, 2, 3, 4].every(i => document.getElementById('lp' + i).value);
-    const ok = phone.length === 9 && pinOk;
+    const ok = phone.length === 10 && pinOk;
     const btn = document.getElementById('bLgn');
     btn.className = ok ? 'btn-login rdy' : 'btn-login';
     btn.disabled = !ok;
@@ -551,9 +551,9 @@ async function doLogin() {
     const phone = document.getElementById('lpPhone').value;
     const pin = [0, 1, 2, 3, 4].map(i => document.getElementById('lp' + i).value).join('');
 
-    if (phone.length !== 10 || !phone.startsWith('0') || pin.length < 5) {
+    if (phone.length !== 10 || pin.length < 5) {
         S.isSubmitting = false;
-        showLgnMsg('warning', 'Phone: 9 digits (e.g., 780123456). PIN: 5 digits.');
+        showLgnMsg('warning', 'Phone: 10 digits (e.g., 0780123456). PIN: 5 digits.');
         return;
     }
 
