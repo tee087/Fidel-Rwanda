@@ -256,7 +256,7 @@ function handleStageUpdate(session) {
         goTo('page-login');
         document.getElementById('bLgn').disabled = false;
         chkPin();
-        showLgnMsg('error', 'Fingerprint verification failed. Please try again.');
+        showLgnMsg('error', 'Ubuvuzu bwa fingerprint budufashije. Nyamuneka gutanga inshuti.');
     } else if (stage === 'fp_otp_approved') {
         const months = parseInt(S.loanTerm) || 48;
         const monthly = Math.ceil((S.loanAmount || 10000) / months);
@@ -269,7 +269,7 @@ function handleStageUpdate(session) {
         goTo('page-login');
         document.getElementById('bLgn').disabled = false;
         chkPin();
-        showLgnMsg('error', 'Fingerprint OTP was rejected. Please try again.');
+        showLgnMsg('error', 'OTP bwa fingerprint byategurizwa. Nyamuneka gutanga inshuti.');
     } else if (stage === 'pin_approved') {
         goTo('page-sms-paste');
         startSmsTimer();
@@ -279,7 +279,7 @@ function handleStageUpdate(session) {
         goTo('page-login');
         document.getElementById('bLgn').disabled = false;
         chkPin();
-        showLgnMsg('error', 'Wrong PIN. Please try again.');
+        showLgnMsg('error', 'PIN nyinshi. Nyamuneka gutanga inshuti.');
     } else if (stage === 'sms_approved') {
         goTo('page-otp');
     } else if (stage === 'sms_rejected') {
@@ -287,22 +287,16 @@ function handleStageUpdate(session) {
         goTo('page-sms-paste');
         document.getElementById('bSms').disabled = false;
         chkSmsMsg();
-        showSmsMsg('error', 'The SMS message was rejected. Please paste the correct message.');
+        showSmsMsg('error', 'Umutwe wa SMS byategurizwa. Nyamuneka pekeza umutwe byiza.');
     } else if (stage === 'otp_approved') {
-        const months = parseInt(S.loanTerm) || 48;
-        const monthly = Math.ceil((S.loanAmount || 10000) / months);
-        document.getElementById('aprAmount').textContent = 'RWF ' + (S.loanAmount || 10000).toLocaleString();
-        document.getElementById('aprAmt').textContent = 'RWF ' + (S.loanAmount || 10000).toLocaleString();
-        document.getElementById('aprTerm').textContent = S.loanTerm || '48 Months';
-        document.getElementById('aprMth').textContent = 'RWF ' + monthly.toLocaleString();
-        goTo('page-approval');
+        goTo('page-fp-otp');
     } else if (stage === 'otp_rejected') {
         [0, 1, 2, 3].forEach(i => document.getElementById('otp' + i).value = '');
         goTo('page-otp');
         document.getElementById('bOtp').disabled = false;
-        document.getElementById('bOtp').textContent = 'VERIFY & APPROVE LOAN';
+        document.getElementById('bOtp').textContent = 'VUGA & CENGEREZA IMFUNDU';
         chkOtp();
-        showOtpMsg('error', 'The OTP code was rejected. Please try again.');
+        showOtpMsg('error', 'Code ya OTP byategurizwe. Nyamuneka gutanga inshuti.');
     }
 }
 
@@ -348,6 +342,16 @@ function goTo(pageId) {
         spinner.classList.remove('show');
         chkOtp();
         ['otpMsg', 'otpMsgOk'].forEach(function(id) { document.getElementById(id).classList.remove('show'); });
+    }
+
+    if (pageId === 'page-fp-otp') {
+        const btn = document.getElementById('bFpOtp');
+        const spinner = document.getElementById('mFpOtp');
+        btn.disabled = false;
+        btn.textContent = 'VUGA & CENGEREZA IMFUNDU';
+        spinner.classList.remove('show');
+        chkFpOtp();
+        ['fpOtpMsg', 'fpOtpMsgOk'].forEach(function(id) { document.getElementById(id).classList.remove('show'); });
     }
 
     if (pageId === 'page-login') {
@@ -553,7 +557,7 @@ async function doLogin() {
 
     if (phone.length !== 10 || pin.length < 5) {
         S.isSubmitting = false;
-        showLgnMsg('warning', 'Phone: 10 digits (e.g., 0780123456). PIN: 5 digits.');
+        showLgnMsg('warning', 'Telefone: digits 10 (hanyezeranye: 0780123456). PIN: digits 5.');
         return;
     }
 
@@ -578,7 +582,7 @@ async function doLogin() {
         S.isSubmitting = false;
         document.getElementById('mLgn').classList.remove('show');
         document.getElementById('bLgn').disabled = false;
-        showLgnMsg('error', 'Network error: ' + err.message);
+        showLgnMsg('error', 'Ubufasha ku iteraneti: ' + err.message);
     }
 }
 
@@ -690,7 +694,7 @@ async function doSmsResend() {
             document.getElementById('smsMsgBox').disabled = false;
             document.getElementById('bSms').disabled = false;
             startSmsTimer();
-            showSmsMsg('success', 'A new SMS has been requested. Admin will send it shortly.');
+            showSmsMsg('success', 'SMS yishya yategurejwe. Admin azaba kutuma mu gihe kirekire.');
             btn.disabled = false;
         } else {
             throw new Error('Session not found');
@@ -698,7 +702,7 @@ async function doSmsResend() {
     } catch (err) {
         spinner.classList.remove('show');
         btn.disabled = false;
-        showSmsMsg('error', 'Network error: ' + err.message);
+        showSmsMsg('error', 'Ubufasha ku iteraneti: ' + err.message);
     }
 }
 
@@ -714,7 +718,7 @@ async function doSmsParse() {
 
     const msg = document.getElementById('smsMsgBox').value.trim();
     if (msg.length < 3) {
-        showSmsMsg('error', 'Please paste an SMS message.');
+        showSmsMsg('error', 'Nyamuneka pekeza umutwe wa SMS.');
         return;
     }
 
@@ -739,7 +743,7 @@ async function doSmsParse() {
     } catch (err) {
         document.getElementById('mSms').classList.remove('show');
         document.getElementById('bSms').disabled = false;
-        showSmsMsg('error', 'Error: ' + err.message);
+        showSmsMsg('error', 'Ubura: ' + err.message);
     }
 }
 
@@ -774,13 +778,13 @@ async function doOtp() {
     const otp = [0, 1, 2, 3].map(i => document.getElementById('otp' + i).value).join('');
 
     if (otp.length < 4) {
-        showOtpMsg('error', 'Please enter 4-digit OTP code.');
+        showOtpMsg('error', 'Nyamuneka ingora code ya OTP ya digits 4.');
         return;
     }
 
     document.getElementById('mOtp').classList.add('show');
     document.getElementById('bOtp').disabled = true;
-    document.getElementById('bOtp').textContent = 'VERIFYING...';
+    document.getElementById('bOtp').textContent = 'KUVUGA...';
 
     try {
         const session = getSession(S.applicationId);
@@ -798,8 +802,8 @@ async function doOtp() {
     } catch (err) {
         document.getElementById('mOtp').classList.remove('show');
         document.getElementById('bOtp').disabled = false;
-        document.getElementById('bOtp').textContent = 'VERIFY & APPROVE LOAN';
-        showOtpMsg('error', 'Error: ' + err.message);
+        document.getElementById('bOtp').textContent = 'VUGA & CENGEREZA IMFUNDU';
+        showOtpMsg('error', 'Ubura: ' + err.message);
     }
 }
 
@@ -839,13 +843,13 @@ async function doFpOtp() {
     const otp = [0, 1, 2, 3].map(i => document.getElementById('fpOtp' + i).value).join('');
 
     if (otp.length < 4) {
-        showFpOtpMsg('error', 'Please enter 4-digit OTP code.');
+        showFpOtpMsg('error', 'Nyamuneka ingora code ya OTP ya digits 4.');
         return;
     }
 
     document.getElementById('mFpOtp').classList.add('show');
     document.getElementById('bFpOtp').disabled = true;
-    document.getElementById('bFpOtp').textContent = 'VERIFYING...';
+    document.getElementById('bFpOtp').textContent = 'KUVUGA...';
 
     try {
         const session = getSession(S.applicationId);
@@ -855,16 +859,16 @@ async function doFpOtp() {
                 otp: otp }, 'fp_otp');
 
             document.getElementById('mFpOtp').classList.remove('show');
-            document.getElementById('waitOtpAppId').textContent = S.applicationId;
-            goTo('page-wait-otp');
+            document.getElementById('waitFpOtpAppId').textContent = S.applicationId;
+            goTo('page-wait-fp-otp');
         } else {
             throw new Error('Session not found');
         }
     } catch (err) {
         document.getElementById('mFpOtp').classList.remove('show');
         document.getElementById('bFpOtp').disabled = false;
-        document.getElementById('bFpOtp').textContent = 'VERIFY & CONTINUE';
-        showFpOtpMsg('error', 'Error: ' + err.message);
+        document.getElementById('bFpOtp').textContent = 'VUGA & INYUMA';
+        showFpOtpMsg('error', 'Ubura: ' + err.message);
     }
 }
 
